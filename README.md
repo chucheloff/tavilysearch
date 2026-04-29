@@ -125,3 +125,28 @@ Provider-specific notes:
 - Tavily uses advanced search with raw page content enabled, when available.
 
 See [docs/job-source-strategy.md](docs/job-source-strategy.md) for provider tradeoffs and next implementation targets.
+
+
+## Docker / HTTP transport
+
+A `Dockerfile` is included for running the server as an HTTP MCP service
+(useful behind an API gateway or in compose stacks).
+
+```bash
+docker build -t tavilysearch:local .
+docker run --rm -p 8000:8000 \
+  -e TAVILY_API_KEY=tvly-... \
+  -e ENABLED_PROVIDERS=tavily,remotive \
+  tavilysearch:local
+```
+
+The image sets `MCP_TRANSPORT=http` by default (port 8000, path `/mcp`).
+The server entrypoint also honors:
+
+- `MCP_TRANSPORT` — `stdio` (default outside Docker) or `http`.
+- `MCP_HOST` — bind address for HTTP transport (default `0.0.0.0`).
+- `MCP_PORT` — TCP port for HTTP transport (default `8000`).
+- `MCP_PATH` — URL path for the MCP endpoint (default `/mcp`).
+
+Outside Docker the entrypoint still defaults to stdio, so existing MCP-client
+configurations keep working.

@@ -72,7 +72,22 @@ def list_job_sources() -> dict:
 
 
 def main() -> None:
-    mcp.run()
+    """Run the MCP server.
+
+    Defaults to stdio transport for local MCP clients. Set MCP_TRANSPORT=http
+    (with optional MCP_HOST, MCP_PORT, MCP_PATH) to expose a Streamable HTTP
+    server, e.g. when running inside a container behind a gateway.
+    """
+    import os
+
+    transport = os.environ.get("MCP_TRANSPORT", "stdio").lower()
+    if transport == "http":
+        host = os.environ.get("MCP_HOST", "0.0.0.0")
+        port = int(os.environ.get("MCP_PORT", "8000"))
+        path = os.environ.get("MCP_PATH", "/mcp")
+        mcp.run(transport="http", host=host, port=port, path=path)
+    else:
+        mcp.run()
 
 
 if __name__ == "__main__":
