@@ -1,5 +1,4 @@
-def main():
-    print("Hello from tavilysearch!")
+from job_search_mcp.server import main
 
 
 if __name__ == "__main__":
